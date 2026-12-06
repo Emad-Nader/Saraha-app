@@ -7,4 +7,4 @@ const envPath = env === 'development' ? path.resolve('.env.dev') : path.resolve(
 config({ path: envPath });
 
 export const MONGO_URI = process.env.MONGO_URI;
-
+export const SENDER_MAIL = process.env.SENDER_MAIL;
