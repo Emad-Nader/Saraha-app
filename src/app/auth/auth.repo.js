@@ -15,3 +15,8 @@ export async function findOTPByUserId(userId) {
 export async function deleteOtp(userId){
   return await OTP.deleteOne({ userId: userId });
 }
+
+export async function deleteAllOtps(userId) {
+  return await OTP.deleteMany({ userId: userId });
+}
+

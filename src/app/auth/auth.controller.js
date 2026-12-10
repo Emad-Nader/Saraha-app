@@ -19,3 +19,14 @@ export async function verifyAccounnt(req, res, next) {
     next(error);
   }
 }
+
+
+export async function resendOtp(req, res, next) {
+  try {
+    const { email } = req.body;
+    await authService.resendOtp(email);
+    res.status(200).json({ message: 'OTP resent successfully' });
+  } catch (error) {
+    next(error);
+  }
+}

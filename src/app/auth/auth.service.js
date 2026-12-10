@@ -17,15 +17,12 @@ export async function register(userName, email, password) {
     hashedPassword
   );
   const otp = crypto.randomInt(100_000, 999_999);
-  authRepo.createOTP(
+  await authRepo.createOTP(
     createdUser._id,
     otp.toString(),
     new Date(Date.now() + toMs(5, 'm'))
   );
   await sendEmail(email, 'Verify your account', `<h3>Your OTP is: ${otp}</h3>`);
-  delete createdUser.password;
-  createdUser.password = undefined;
-  return createdUser;
 }
 
 export async function verifyAccounnt(email, code) {
@@ -37,8 +34,22 @@ export async function verifyAccounnt(email, code) {
   if (!otp) throw new Error('Invalid or expired code');
   if (otp.code !== code) throw new Error('Invalid code');
   // update user verified to true
-  const updatedUser = await userRepo.updateUser(user._id, { verified: true });
+  const updatedUser = await userRepo.updateUser(user._id, { isVerified: true });
   // delete otp from db
   await authRepo.deleteOtp(user._id);
   return updatedUser;
+}
+
+export async function resendOtp(email) {
+  // check if user exists
+  const user = await userRepo.findUserByEmail(email);
+  if (!user) throw new Error('User not found');
+  await authRepo.deleteAllOtps(user._id);
+  const otp = crypto.randomInt(100_000, 999_999);
+  await authRepo.createOTP(
+    user._id,
+    otp.toString(),
+    new Date(Date.now() + toMs(5, 'm'))
+  );
+  await sendEmail(email, 'Verify your account', `<h3>Your OTP is: ${otp}</h3>`);
 }
