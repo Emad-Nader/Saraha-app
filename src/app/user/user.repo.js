@@ -12,3 +12,7 @@ export async function createUser(userName, email, hashedPassword) {
   });
   return await user.save();
 }
+
+export async function updateUser(userId, updateData) {
+  return await User.findByIdAndUpdate({ _id: userId }, updateData, {returnDocument: 'after'});
+}

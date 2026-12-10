@@ -15,7 +15,5 @@ app.use('/api/message', messageRouter);
 app.use(errorHandler);
 
 app.listen(3000, () => {
-  console.log(`
-
-server is running on port 3000`)
+  console.log(`server is running on port 3000`)
 });
