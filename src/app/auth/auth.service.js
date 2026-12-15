@@ -1,9 +1,10 @@
 import * as userRepo from '../user/user.repo.js';
 import * as authRepo from './auth.repo.js';
 import { sendEmail } from '../../common/email/nodemailer.js';
-import { toMs } from '../../common/utils/time.js';
+import { toMs, toSeconds } from '../../common/utils/time.js';
 import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
 export async function register(userName, email, password) {
   const userExists = await userRepo.findUserByEmail(email);
@@ -52,4 +53,19 @@ export async function resendOtp(email) {
     new Date(Date.now() + toMs(5, 'm'))
   );
   await sendEmail(email, 'Verify your account', `<h3>Your OTP is: ${otp}</h3>`);
+}
+
+export async function login(email, password) {
+  const user = await userRepo.findUserByEmail(email);
+  if (!user) throw new Error('User not found');
+  if(!user.isVerified) throw new Error('Account not verified');
+  const validPassword = await bcrypt.compare(password, user.password);
+  if (!validPassword) throw new Error('Invalid password');
+  const payload = {
+    name: user.name,
+    email: user.email,
+    id: user._id,
+  }
+  const token = jwt.sign(payload, process.env.JWT_SECRET, {expiresIn: toSeconds(1, 'h')});
+  return token;
 }

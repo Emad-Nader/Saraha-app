@@ -30,3 +30,14 @@ export async function resendOtp(req, res, next) {
     next(error);
   }
 }
+
+
+export async function login(req, res, next) {
+  try {
+    const { email, password } = req.body;
+    const token = await authService.login(email, password);
+    res.status(200).json({ message: 'Login successful', token  });
+  } catch (error) {
+    next(error);
+  }
+}
